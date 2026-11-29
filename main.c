@@ -200,19 +200,23 @@ int	read_read(char *path, t_args x) {
 	return 0;
 }
 
-int	user_input(char **argv) {
+bool	is_path_given(char **argv) {
 	int	index = 1;
-	bool	path = true;
-	t_args arguments;
 
 	while (argv[index]) {
-		if (argv[index][0] != '-') {
-			path = false;
-			break ;
-		}
+		if (argv[index][0] != '-')
+			return false;
 		index++;
 	}
-	index = 1;
+	return true;
+}
+
+int	user_input(char **argv) {
+	int	index = 1;
+	bool	path;
+	t_args arguments;
+
+	path = is_path_given(argv);
 	while (argv[index]) {
 		if (argv[index][0] == '-') {
 			if (ft_strchr(argv[index], 't')) {
@@ -223,12 +227,10 @@ int	user_input(char **argv) {
 				arguments.r_flag = true;
 				//here we just reverse some kind of order that ls uses
 			}
-			if (ft_strchr(argv[index], 'a')) {
+			if (ft_strchr(argv[index], 'a'))
 				arguments.a_flag = true;
-			}
-			if (ft_strchr(argv[index], 'l')) {
+			if (ft_strchr(argv[index], 'l'))
 				arguments.l_flag = true;
-			}
 			if (ft_strchr(argv[index], 'R')) {
 				//does not work if you do not give it path
 				index = 2;
@@ -240,9 +242,8 @@ int	user_input(char **argv) {
 					index++;
 				}
 			}
-		} else {
+		} else
 			return read_read(argv[index], arguments);
-		}
 		index++;
 	}
 	if (path)
