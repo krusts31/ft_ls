@@ -36,6 +36,9 @@ char	*build_string(struct stat *sp) {
 	char	*tmp;
 
 	tmp = ft_calloc(sizeof(char), 12);
+	if (tmp == NULL) {
+		return NULL;
+	}
 	ft_memset(tmp, '-', 11);
 	if (tmp == NULL)
 		return NULL;
@@ -63,7 +66,7 @@ char	*build_string(struct stat *sp) {
 	return tmp;
 }
 
-void	print_l(struct dirent *dp, struct stat *sp) {
+int	print_l(struct dirent *dp, struct stat *sp) {
 	(void) dp;
 	struct group *grp;
 	struct passwd *pswd;
@@ -71,16 +74,19 @@ void	print_l(struct dirent *dp, struct stat *sp) {
 	char	**bits;
 	char	*time_bit;
 	char	*buf = ft_calloc(PATH_MAX, 1);
-	//ssize_t bufsize;
 	char	*l;
+	char	 *premissinons;
 
-	char	 *premissinons = build_string(sp);	
-	lp = ft_calloc(sizeof(struct stat), 1);
+	premissinons = build_string(sp);
 	if (premissinons == NULL)
-		return ;
+		return 1;
+	lp = ft_calloc(sizeof(struct stat), 1);
+	if (lp == NULL)
+		return 1;
 	if (lstat(dp->d_name, lp) < 0) {
 		perror(strerror(errno));
 		printf("LSTAT ERROR!!! %s\n", dp->d_name);
+		return 1;
 	}
 	if (S_ISLNK(lp->st_mode) == 1) {
 
@@ -91,25 +97,23 @@ void	print_l(struct dirent *dp, struct stat *sp) {
 		//ft_strjoin(dp->d_name, buf);
 	}
 
-	//bufsize = sp->st_size + 1;
-	//if (sp->st_size == 0) {
-	//		bufsize = PATH_MAX;
-	//	}
-
 	grp = getgrgid(sp->st_gid);
 	pswd = getpwuid(sp->st_uid);
 	l = ctime(&sp->st_mtime);
 	//%jd, (intmax_t) sp->st_size, 
 	bits = ft_split(l, ' ');
+	if (bits == NULL)
+		return 1;
 	time_bit = ft_calloc(sizeof(char), 6);
-	if (time_bit == NULL) {
-		return ;
-	}
+	if (time_bit == NULL)
+		return 1;
 	ft_memmove(time_bit, bits[3], 5);
+
 	ft_printf("%s %d %s %s %d %s %s %s %s", premissinons, sp->st_nlink, pswd->pw_name, grp->gr_name, sp->st_size, bits[2], bits[1], time_bit, dp->d_name);
 	if (ft_strlen(buf) > 0)
 		ft_printf(" -> %s", buf);
 	ft_printf("\n");
+	return 0;
 }
 
 int	read_read(char *path, t_args x) {
@@ -179,7 +183,9 @@ int	read_read(char *path, t_args x) {
 		if (!(!x.a_flag && dp->d_name[0] == '.')) {
 			if (x.l_flag) {
 				//in case we have a link
-				print_l(dp, sp);
+				if (print_l(dp, sp)) {
+					return 1;	
+				}
 			} else {
 				ft_printf("%s\t", dp->d_name);
 				print_new_line = true;
@@ -194,12 +200,11 @@ int	read_read(char *path, t_args x) {
 	return 0;
 }
 
-int	x(char **argv) {
-	int index;
+int	user_input(char **argv) {
+	int	index = 1;
 	bool	path = true;
-	t_args x;
+	t_args arguments;
 
-	index = 1;
 	while (argv[index]) {
 		if (argv[index][0] != '-') {
 			path = false;
@@ -211,49 +216,42 @@ int	x(char **argv) {
 	while (argv[index]) {
 		if (argv[index][0] == '-') {
 			if (ft_strchr(argv[index], 't')) {
-				x.t_flag = true;
+				arguments.t_flag = true;
 				//here we sort by most recently modified time
 			}
 			if (ft_strchr(argv[index], 'r')) {
-				x.r_flag = true;
+				arguments.r_flag = true;
 				//here we just reverse some kind of order that ls uses
-				//this goes last since se can just reverse the order of our data strucutre
 			}
 			if (ft_strchr(argv[index], 'a')) {
-				x.a_flag = true;
-				//include hiden files in your output
+				arguments.a_flag = true;
 			}
 			if (ft_strchr(argv[index], 'l')) {
-				x.l_flag = true;
-				//here we will just us a different priting ofrmat
+				arguments.l_flag = true;
 			}
 			if (ft_strchr(argv[index], 'R')) {
+				//does not work if you do not give it path
 				index = 2;
-				x.R_flag = true;
-				//here I would say we build a data strucure
-				//so we just get all names stat and open dirs maybe same some info for printf
+				arguments.R_flag = true;
+				if (path)
+					return read_read(".", arguments);
 				while (argv[index]) {
-					read_read(argv[index], x);
+					return read_read(argv[index], arguments);
 					index++;
 				}
 			}
 		} else {
-			read_read(argv[index], x);
+			return read_read(argv[index], arguments);
 		}
 		index++;
 	}
-	if (path) {
-		read_read(".", x);
-	}
-	//
-	return (0);
+	if (path)
+		return read_read(".", arguments);
+	return 0;
 }
 
 int	main(int argc, char **argv) {
 	(void)argc;
-	//if (argc == 1) {
-		
-	//}
-	x(argv);
+	user_input(argv);
 	return (0);
 }
