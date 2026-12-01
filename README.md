@@ -1,6 +1,28 @@
 # ft\_ls
 
+to me it looks like we read in the dir save it to linked list
+
+then we check if we need to sort it by modificatoin time if so do
+print the dir and then base if t is present open the one that was modified the last.
+
+if -R is present we just do that till we run out of dirs
+if -l is present the we just add a print formaterr
+
+
+now the questi is if we have sorted just the current dir
+if -r ir present we just reverse the order of what is present, I am interested on how that will work with -t
+
+
+so again it turns out we build a structure first
+
+so there must be some kind of 
+```
+struct {
+}
+```
+
 we can sart with cleaning up the code.
+
 and tetesting for failed functions
 
 TODO
@@ -28,3 +50,9 @@ ft_ls -l -R unexpedted behaviour
 ### -R
 
 this would recurse from paths givem
+
+
+so we need to loop over a directory we read in the data and we link what we need then we would save every envtry. but not yet print it. so its a double link list? meaning that we would.
+
+
+so it would be here is 1 dir... 

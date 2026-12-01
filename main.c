@@ -29,6 +29,7 @@ typedef struct args {
 
 typedef struct s_dir {
 	char	*path;
+	char	*t;
 	struct	s_dir	*next;
 }	t_dir;
 
@@ -124,20 +125,13 @@ int	read_read(char *path, t_args x) {
 
 	dirp = opendir(path);
 	dp =  ft_calloc(sizeof(struct dirent), 1);
-	if (dirp == NULL)
+	if (dirp == NULL || dp == NULL)
 		return (1);
 	dp = readdir(dirp);
-
-	//in stadart mode it prints
-	//first all files.
-	//the dirs
-
-	
+	if (dp == NULL)
+		return 1;
 	while (dp != NULL) {
-		//ft_printf("FILE NAME %s\n", dp->d_name);
-		//ft_printf("FILE SIZE %d\n", sp->st_blocks);
 		if ((dp->d_name[0] == '.' && dp->d_name[1] == '\0') || (dp->d_name[1] == '.' && dp->d_name[2] == '\0')) {
-			//this filters out . and .. we dont want to recurse over those.
 			if (print_new_line == true) {
 				ft_printf("\n");
 				print_new_line = false;
@@ -146,10 +140,16 @@ int	read_read(char *path, t_args x) {
 			continue ;
 		}
 		sp = ft_calloc(sizeof(struct stat), 1);
+		if (sp == NULL)
+			return 1;
 		//aizmirsu domu sim
 		if (!(path[0] == '.' && path[1] == '\0')) {
 			char *tmp4 = ft_strjoin(path, "/");
+			if (tmp4 == NULL)
+				return 1;
 			char *tmp3 = ft_strjoin(tmp4, dp->d_name);
+			if (tmp3 == NULL)
+				return 1;
 			if (stat(tmp3, sp) < 0) {
 				perror(strerror(errno));
 				printf("1 STAT ERROR!!! %s\n", dp->d_name);
@@ -167,10 +167,16 @@ int	read_read(char *path, t_args x) {
 			if (!x.a_flag && dp->d_name[0] == '.') {
 				free(sp);
 				dp = readdir(dirp);
+				//if faill
 				continue ;
 			}
 			char *tmp = ft_strjoin(path, "/");
+			if (tmp == NULL)
+				return 1;
+				//who will free all this memmory after return 1; ha?
 			char *tmp2 = ft_strjoin(tmp, dp->d_name);
+			if (tmp2 == NULL)
+				return 1;
 			//ft_printf("going to %s\n", tmp2);
 			ft_printf("\n%s:\n",tmp2);
 			print_new_line = false;
@@ -183,16 +189,17 @@ int	read_read(char *path, t_args x) {
 		if (!(!x.a_flag && dp->d_name[0] == '.')) {
 			if (x.l_flag) {
 				//in case we have a link
-				if (print_l(dp, sp)) {
-					return 1;	
-				}
+				if (print_l(dp, sp))
+					return 1;
 			} else {
+				//is it possible to sort here?
 				ft_printf("%s\t", dp->d_name);
 				print_new_line = true;
 			}
 		}
 		free(sp);
 		dp = readdir(dirp);
+		//if faill
 	}
 	closedir(dirp);
 	if (print_new_line == true || dp == NULL)
@@ -211,34 +218,31 @@ bool	is_path_given(char **argv) {
 	return true;
 }
 
-int	user_input(char **argv) {
+int	user_input(char **argv, t_dir *dir_data) {
 	int	index = 1;
 	bool	path;
 	t_args arguments;
 
+	(void)dir_data;
 	path = is_path_given(argv);
 	while (argv[index]) {
 		if (argv[index][0] == '-') {
-			if (ft_strchr(argv[index], 't')) {
+			if (ft_strchr(argv[index], 't'))
 				arguments.t_flag = true;
-				//here we sort by most recently modified time
-			}
-			if (ft_strchr(argv[index], 'r')) {
+			if (ft_strchr(argv[index], 'r'))
 				arguments.r_flag = true;
-				//here we just reverse some kind of order that ls uses
-			}
 			if (ft_strchr(argv[index], 'a'))
 				arguments.a_flag = true;
 			if (ft_strchr(argv[index], 'l'))
 				arguments.l_flag = true;
 			if (ft_strchr(argv[index], 'R')) {
-				//does not work if you do not give it path
 				index = 2;
 				arguments.R_flag = true;
 				if (path)
 					return read_read(".", arguments);
 				while (argv[index]) {
 					return read_read(argv[index], arguments);
+					//how does this work? :D
 					index++;
 				}
 			}
@@ -253,6 +257,12 @@ int	user_input(char **argv) {
 
 int	main(int argc, char **argv) {
 	(void)argc;
-	user_input(argv);
+	t_dir	*dir_data;
+
+	dir_data = ft_calloc(sizeof(struct s_dir), 1);
+	if (dir_data == NULL)
+		return 1;
+	dir_data->next = NULL;
+	user_input(argv, dir_data);
 	return (0);
 }
