@@ -28,8 +28,8 @@ typedef struct args {
 }	t_args;
 
 typedef struct s_dir {
-	char	*path;
-	char	*t;
+	struct stat	*sp;
+	struct dirent	*dp;
 	struct	s_dir	*next;
 }	t_dir;
 
@@ -122,45 +122,64 @@ bool	skip_dop_doubble_dot(char  *dirname) {
 	return false;
 }
 
-int	read_read(char *path, t_args x) {
-	DIR *dirp;
+/*
 	struct stat	*sp;
-	struct dirent *dp;
-	bool print_new_line	= false;
+	struct dirent	*dp;
+*/
+t_dir	*ft_newdirlst(struct stat *sp, struct dirent *dp) {
+	t_dir	*tmp;
 
+	tmp = ft_malloc(sizeof(t_list));
+	if (tmp == NULL)
+		return (NULL);
+	tmp->dp = sp;
+	tmp->sp = dp;
+	tmp->next = NULL;
+	return (tmp);
+}
+
+int	read_in_the_whole_dir() {
+	DIR *dirp;
+	d_dir	*head;
+
+	//so here we just loop over the dir and we will build a list over path
 	dirp = opendir(path);
 	if (dirp == NULL)
 		return (1);
-	dp =  ft_calloc(sizeof(struct dirent), 1);
+	dp = ft_calloc(sizeof(struct dirent), 1);
 	if (dp == NULL) {
 		closedir(dirp);
 		return (1);
 	}
+
+	sp = ft_calloc(sizeof(struct stat), 1);
+	if (sp == NULL) {
+		free(dp);
+		closedir(dirp);
+		return (1);
+	}
+
 	dp = readdir(dirp);
 	if (dp == NULL) {
 		closedir(dirp);
 		free(dp);
 		return 1;
 	}
-	while (dp != NULL) {
-		//1.read in dir
-		//what does this do?
-		//this just skips over . and ..
-		if (skip_dop_doubble_dot(dp->d_name)) {
-			dp = readdir(dirp); //just skips to next dir
-			if (dp == NULL) {
-				closedir(dirp);
-				return (1);
-			}
-			return 1;
-		}
-		sp = ft_calloc(sizeof(struct stat), 1);
-		if (sp == NULL) {
-			closedir(dirp);
-			free(dp);
-			return 1;
-		}
-		//aizmirsu domu sim
+	if (stat(dp->d_name, sp)) {
+		perror(strerror(errno));
+		ft_printf("2 STAT ERROR!!! %s\n", dp->d_name);
+		closedir(dirp);
+		free(dp);
+		free(sp);
+		return 1;
+	}
+	head = ft_newdirlst(dp, sp);
+	return (0);
+}
+
+int	read_read(char *path, t_args x) {
+	while (head != NULL) {
+		//dp = readdir(dirp);
 		if (!(path[0] == '.' && path[1] == '\0')) {
 			char *tmp4 = ft_strjoin(path, "/");
 			if (tmp4 == NULL) {
@@ -182,10 +201,6 @@ int	read_read(char *path, t_args x) {
 			free(tmp3);
 		//aizmirsu domu sim laikam ja local dir .?
 		} else {
-			if (stat(dp->d_name, sp)) {
-				perror(strerror(errno));
-				printf("2 STAT ERROR!!! %s\n", dp->d_name);
-			}
 		}
 		if (S_IFDIR & sp->st_mode && x.R_flag) {
 			if (!x.a_flag && dp->d_name[0] == '.') {
