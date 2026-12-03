@@ -1,6 +1,20 @@
 # ft\_ls
 
+## TODO
+
+we need to go thorugh the read\_read functoin and then .
+
+o sanak
+
+ls -lt
+
+ielasi konkreto mapi
+tad saskiro to izprinte un tad dodie ieksa tuvakaja mape ar jaunako access time.
+
 to me it looks like we read in the dir save it to linked list
+
+
+
 
 then we check if we need to sort it by modificatoin time if so do
 print the dir and then base if t is present open the one that was modified the last.
@@ -16,10 +30,10 @@ if -r ir present we just reverse the order of what is present, I am interested o
 so again it turns out we build a structure first
 
 so there must be some kind of 
-```
-struct {
-}
-```
+
+what is to note about this is that this sorting only take affect in the conext of the dir!
+
+so if i have -t maning hey open this dir sort by time and if -R is there then open the newset on in the present dir and do the same going up. but if I add -r it blows up in my head.
 
 we can sart with cleaning up the code.
 

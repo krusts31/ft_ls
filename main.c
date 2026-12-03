@@ -37,9 +37,8 @@ char	*build_string(struct stat *sp) {
 	char	*tmp;
 
 	tmp = ft_calloc(sizeof(char), 12);
-	if (tmp == NULL) {
+	if (tmp == NULL)
 		return NULL;
-	}
 	ft_memset(tmp, '-', 11);
 	if (tmp == NULL)
 		return NULL;
@@ -124,24 +123,39 @@ int	read_read(char *path, t_args x) {
 	bool print_new_line	= false;
 
 	dirp = opendir(path);
-	dp =  ft_calloc(sizeof(struct dirent), 1);
-	if (dirp == NULL || dp == NULL)
+	if (dirp == NULL)
 		return (1);
+	dp =  ft_calloc(sizeof(struct dirent), 1);
+	if (dp == NULL) {
+		closedir(dirp);
+		return (1);
+	}
 	dp = readdir(dirp);
-	if (dp == NULL)
+	if (dp == NULL) {
+		closedir(dirp);
+		free(dp);
 		return 1;
+	}
 	while (dp != NULL) {
+		//1.read in dir
 		if ((dp->d_name[0] == '.' && dp->d_name[1] == '\0') || (dp->d_name[1] == '.' && dp->d_name[2] == '\0')) {
 			if (print_new_line == true) {
 				ft_printf("\n");
 				print_new_line = false;
 			}
 			dp = readdir(dirp);
+			if (dp == NULL) {
+				closedir(dirp);
+				return (1);
+			}
 			continue ;
 		}
 		sp = ft_calloc(sizeof(struct stat), 1);
-		if (sp == NULL)
+		if (sp == NULL) {
+			closedir(dirp);
+			free(dp);
 			return 1;
+		}
 		//aizmirsu domu sim
 		if (!(path[0] == '.' && path[1] == '\0')) {
 			char *tmp4 = ft_strjoin(path, "/");
