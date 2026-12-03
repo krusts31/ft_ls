@@ -116,6 +116,12 @@ int	print_l(struct dirent *dp, struct stat *sp) {
 	return 0;
 }
 
+bool	skip_dop_doubble_dot(char  *dirname) {
+	if ((dirname[0] == '.' && dirname[1] == '\0') || (dirname[1] == '.' && dirname[2] == '\0'))
+		return true;
+	return false;
+}
+
 int	read_read(char *path, t_args x) {
 	DIR *dirp;
 	struct stat	*sp;
@@ -138,17 +144,15 @@ int	read_read(char *path, t_args x) {
 	}
 	while (dp != NULL) {
 		//1.read in dir
-		if ((dp->d_name[0] == '.' && dp->d_name[1] == '\0') || (dp->d_name[1] == '.' && dp->d_name[2] == '\0')) {
-			if (print_new_line == true) {
-				ft_printf("\n");
-				print_new_line = false;
-			}
-			dp = readdir(dirp);
+		//what does this do?
+		//this just skips over . and ..
+		if (skip_dop_doubble_dot(dp->d_name)) {
+			dp = readdir(dirp); //just skips to next dir
 			if (dp == NULL) {
 				closedir(dirp);
 				return (1);
 			}
-			continue ;
+			return 1;
 		}
 		sp = ft_calloc(sizeof(struct stat), 1);
 		if (sp == NULL) {
@@ -159,14 +163,20 @@ int	read_read(char *path, t_args x) {
 		//aizmirsu domu sim
 		if (!(path[0] == '.' && path[1] == '\0')) {
 			char *tmp4 = ft_strjoin(path, "/");
-			if (tmp4 == NULL)
+			if (tmp4 == NULL) {
+				//close the dirs
 				return 1;
+			}
 			char *tmp3 = ft_strjoin(tmp4, dp->d_name);
-			if (tmp3 == NULL)
+			if (tmp3 == NULL) {
+				//close the dirs
 				return 1;
+			}
 			if (stat(tmp3, sp) < 0) {
+				//close the dirs
 				perror(strerror(errno));
 				printf("1 STAT ERROR!!! %s\n", dp->d_name);
+				//exit
 			}
 			free(tmp4);
 			free(tmp3);
@@ -185,12 +195,16 @@ int	read_read(char *path, t_args x) {
 				continue ;
 			}
 			char *tmp = ft_strjoin(path, "/");
-			if (tmp == NULL)
+			if (tmp == NULL) {
+				//free close the dirs
 				return 1;
-				//who will free all this memmory after return 1; ha?
+			}
+			//who will free all this memmory after return 1; ha?
 			char *tmp2 = ft_strjoin(tmp, dp->d_name);
-			if (tmp2 == NULL)
+			if (tmp2 == NULL) {
+				//free close the dirs
 				return 1;
+			}
 			//ft_printf("going to %s\n", tmp2);
 			ft_printf("\n%s:\n",tmp2);
 			print_new_line = false;
@@ -200,6 +214,7 @@ int	read_read(char *path, t_args x) {
 			//push to stack?
 		}
 		//
+		//why .?
 		if (!(!x.a_flag && dp->d_name[0] == '.')) {
 			if (x.l_flag) {
 				//in case we have a link
@@ -213,6 +228,9 @@ int	read_read(char *path, t_args x) {
 		}
 		free(sp);
 		dp = readdir(dirp);
+		if (dp == NULL) {
+			return (1);
+		}
 		//if faill
 	}
 	closedir(dirp);
