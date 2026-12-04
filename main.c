@@ -129,20 +129,47 @@ bool	skip_dop_doubble_dot(char  *dirname) {
 t_dir	*ft_newdirlst(struct stat *sp, struct dirent *dp) {
 	t_dir	*tmp;
 
-	tmp = ft_malloc(sizeof(t_list));
+	tmp = malloc(sizeof(t_dir));
 	if (tmp == NULL)
 		return (NULL);
-	tmp->dp = sp;
-	tmp->sp = dp;
+	tmp->dp = dp;
+	tmp->sp = sp;
 	tmp->next = NULL;
 	return (tmp);
 }
 
-int	read_in_the_whole_dir() {
+t_dir	*ft_dirlstlast(t_dir *lst) {
+	if (lst == NULL)
+		return (NULL);
+	while (lst->next != NULL)
+		lst = lst->next;
+	return (lst);
+}
+
+void	ft_add_back_dirlst(t_dir **lst, t_dir *new) {
+	t_dir	*tmp;
+
+	if (new == NULL)
+		return ;
+	if (*lst == NULL)
+		*lst = new;
+	else {
+		tmp = ft_dirlstlast(*lst);
+		tmp->next = new;
+	}
+}
+
+
+int	read_in_the_whole_dir(char *path) {
 	DIR *dirp;
-	d_dir	*head;
+	struct stat	*sp;
+	struct dirent	*dp;
+	t_dir	*head;
+	t_dir	*tmp;
 
 	//so here we just loop over the dir and we will build a list over path
+	head = NULL;
+	tmp = NULL;
 	dirp = opendir(path);
 	if (dirp == NULL)
 		return (1);
@@ -151,32 +178,51 @@ int	read_in_the_whole_dir() {
 		closedir(dirp);
 		return (1);
 	}
-
-	sp = ft_calloc(sizeof(struct stat), 1);
-	if (sp == NULL) {
-		free(dp);
-		closedir(dirp);
-		return (1);
-	}
-
 	dp = readdir(dirp);
-	if (dp == NULL) {
-		closedir(dirp);
-		free(dp);
-		return 1;
+	while (dp) {
+		if (dp == NULL) {
+			closedir(dirp);
+			free(dp);
+			ft_printf("dp NULL");
+			break ;
+		}
+		sp = ft_calloc(sizeof(struct stat), 1);
+		if (sp == NULL) {
+			free(dp);
+			closedir(dirp);
+			return (1);
+		}
+		if (stat(dp->d_name, sp)) {
+			perror(strerror(errno));
+			ft_printf("2 STAT ERROR!!! %s\n", dp->d_name);
+			closedir(dirp);
+			free(dp);
+			free(sp);
+			ft_printf("sp error NULL");
+			return 1;
+		}
+		if (head == NULL)
+			head = ft_newdirlst(sp, dp);
+		else {
+			tmp = ft_newdirlst(sp, dp);
+			ft_add_back_dirlst(&head, tmp);
+		}
+		dp = ft_calloc(sizeof(struct dirent), 1);
+		if (dp == NULL) {
+			closedir(dirp);
+			return (1);
+		}
+		dp = readdir(dirp);
 	}
-	if (stat(dp->d_name, sp)) {
-		perror(strerror(errno));
-		ft_printf("2 STAT ERROR!!! %s\n", dp->d_name);
-		closedir(dirp);
-		free(dp);
-		free(sp);
-		return 1;
+	while (head) {
+		ft_printf("folder name %s\n", head->dp->d_name);
+		head = head->next;
 	}
-	head = ft_newdirlst(dp, sp);
+	closedir(dirp);
 	return (0);
 }
 
+/*
 int	read_read(char *path, t_args x) {
 	while (head != NULL) {
 		//dp = readdir(dirp);
@@ -290,6 +336,7 @@ int	user_input(char **argv, t_dir *dir_data) {
 				while (argv[index]) {
 					return read_read(argv[index], arguments);
 					//how does this work? :D
+					//does this ever increment? should be that no
 					index++;
 				}
 			}
@@ -301,15 +348,19 @@ int	user_input(char **argv, t_dir *dir_data) {
 		return read_read(".", arguments);
 	return 0;
 }
+*/
 
 int	main(int argc, char **argv) {
-	(void)argc;
 	t_dir	*dir_data;
 
-	dir_data = ft_calloc(sizeof(struct s_dir), 1);
-	if (dir_data == NULL)
-		return 1;
-	dir_data->next = NULL;
-	user_input(argv, dir_data);
-	return (0);
+	dir_data = NULL;
+	(void)argc;
+	(void)argv;
+	(void)dir_data;
+	//dir_data = ft_calloc(sizeof(struct s_dir), 1);
+	//if (dir_data == null)
+	//	return 1;
+	//dir_data->next = null;
+	return read_in_the_whole_dir(".");
+	//read_in_the_whole_dir(argv, dir_data);
 }
