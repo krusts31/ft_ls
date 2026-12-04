@@ -179,6 +179,7 @@ int	read_in_the_whole_dir(char *path) {
 		return (1);
 	}
 	dp = readdir(dirp);
+	//if -t then I guess we would do the thing where we set 0
 	while (dp) {
 		if (dp == NULL) {
 			closedir(dirp);
@@ -214,9 +215,16 @@ int	read_in_the_whole_dir(char *path) {
 		}
 		dp = readdir(dirp);
 	}
-	while (head) {
-		ft_printf("folder name %s\n", head->dp->d_name);
-		head = head->next;
+	tmp = head;
+	long long test = 0;
+	while (tmp) {
+		ft_printf("folder name %s\n", tmp->dp->d_name);
+		//ft_printf("folder name %s\n", ctime(&(tmp->sp->st_mtime)));
+		if (test < (long long)tmp->sp->st_mtime) {
+			test = (long long)tmp->sp->st_mtime;
+		}
+		printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
+		tmp = tmp->next;
 	}
 	closedir(dirp);
 	return (0);

@@ -1,5 +1,6 @@
 # ft\_ls
 
+
 ## TODO
 
 we need to go thorugh the read\_read functoin and then .
