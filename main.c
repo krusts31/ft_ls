@@ -159,6 +159,35 @@ void	ft_add_back_dirlst(t_dir **lst, t_dir *new) {
 	}
 }
 
+void	sort_list(t_dir **lst) {
+	t_dir	*tmp;
+	t_dir	*tmp_next;
+
+	tmp = *lst;
+	tmp_next = *lst;
+	while (tmp) {
+		if (tmp_next->next != NULL) {
+			tmp_next = tmp_next->next;
+		} else {
+			break ;
+		}
+		//comparsison works
+		if ((long long)tmp_next->sp->st_mtime >(long long)tmp->sp->st_mtime) {
+			ft_printf("MORE %s %s", tmp_next->dp->d_name, ctime(&(tmp_next->sp->st_mtime)));
+			ft_printf("LESS %s %s",tmp->dp->d_name, ctime(&(tmp->sp->st_mtime)));
+		//} else {
+		//	ft_printf("%s\n", tmp_next->dp->d_name)
+		//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
+		}
+		tmp = tmp->next;
+	}
+	//we need to pick the first value
+	//set it 
+	//then check if the next value is of the existing list is slammer then the current value of new list
+	//if so then set it at the front
+	//if the value is bigger then we need to move the the next value in the list and either insert it at the back or in front of the next list item
+}
+
 
 int	read_in_the_whole_dir(char *path) {
 	DIR *dirp;
@@ -216,14 +245,25 @@ int	read_in_the_whole_dir(char *path) {
 		dp = readdir(dirp);
 	}
 	tmp = head;
-	long long test = 0;
+	//sort
+	//so this sorting algothign works by first 
+	//so we take the first node compare it to the one on left
+	//if its bigger move it left
+	//okay move the thing to the left <- if its bigger then the one on the right
+	//interesting... how would this work?
+
+	//start on the left most node compare it to the right one
+	// is it bigger 
+	// if yes swap palces with right
+	// i gues keep doing that till evals to false?
+	sort_list(&tmp);
 	while (tmp) {
 		ft_printf("folder name %s\n", tmp->dp->d_name);
 		//ft_printf("folder name %s\n", ctime(&(tmp->sp->st_mtime)));
-		if (test < (long long)tmp->sp->st_mtime) {
-			test = (long long)tmp->sp->st_mtime;
-		}
-		printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
+		//if (test < (long long)tmp->sp->st_mtime) {
+		//	test = (long long)tmp->sp->st_mtime;
+		//}
+		//printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
 		tmp = tmp->next;
 	}
 	closedir(dirp);
