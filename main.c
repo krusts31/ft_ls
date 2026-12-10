@@ -160,27 +160,70 @@ void	ft_add_back_dirlst(t_dir **lst, t_dir *new) {
 }
 
 void	sort_list(t_dir **lst) {
-	t_dir	*tmp;
-	t_dir	*tmp_next;
+/*
+	this almost sorts it in a way that I need
+*/
+	t_dir	*current;
+	//t_dir	*chosen;
+	t_dir	*new_list;
+	t_dir	*current_tmp2;
+	size_t	min = UINT_MAX;
 
-	tmp = *lst;
-	tmp_next = *lst;
-	while (tmp) {
-		if (tmp_next->next != NULL) {
-			tmp_next = tmp_next->next;
-		} else {
-			break ;
-		}
-		//comparsison works
-		if ((long long)tmp_next->sp->st_mtime >(long long)tmp->sp->st_mtime) {
-			ft_printf("MORE %s %s", tmp_next->dp->d_name, ctime(&(tmp_next->sp->st_mtime)));
-			ft_printf("LESS %s %s",tmp->dp->d_name, ctime(&(tmp->sp->st_mtime)));
+	current = *lst;
+	new_list = NULL;
+	//chosen = NULL;
+	//current_next = *lst;
+	//find the smallest then just build a new list.
+	//keep looping over a exiting linked list and just insert at the end lets say the next smallest value. //also fucking hard!
+	//so then its importatnt to delete node from list
+	while (current) {
+		//if (current_next->next != NULL) {
+		//	current_next = current_next->next;
 		//} else {
-		//	ft_printf("%s\n", tmp_next->dp->d_name)
-		//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
+			//break ;
+		//}
+		//comparsison works
+		if ((size_t)current->sp->st_mtime < min) {
+			min = current->sp->st_mtime;
 		}
-		tmp = tmp->next;
+		//ft_calloc ?
+		//ft_memmove ?
+		//if ((long long)current_next->sp->st_mtime > (long long)current->sp->st_mtime) {
+			//ft_printf("MORE %s %s", current_next->dp->d_name, ctime(&(current_next->sp->st_mtime)));
+			//ft_printf("LESS %s %s", current->dp->d_name, ctime(&(current->sp->st_mtime)));
+			
+		//}
+		current = current->next;
+		//} else {
+		//	ft_printf("%s\n", current_next->dp->d_name)
+		//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
 	}
+	//current_prviouse = NULL;
+	//print_l = *lst;
+
+	current = *lst;
+	current_tmp2 = current;
+	while (current) {
+		if ((size_t)current->sp->st_mtime == min) {
+			if (new_list == NULL) {
+				new_list = current;
+				break ;
+			} else {
+				while ((size_t)current_tmp2->next->sp->st_mtime != min)
+					current_tmp2 = current_tmp2->next;
+				current_tmp2->next = current->next;//should be now should be current->next
+				ft_add_back_dirlst(&new_list, current);
+				break ;
+			}
+		}
+		current = current->next;
+	}
+	//if (chosen == NULL) {
+	//	new_list = current;
+	//}
+	//pop from list
+	
+
 	//we need to pick the first value
 	//set it 
 	//then check if the next value is of the existing list is slammer then the current value of new list
