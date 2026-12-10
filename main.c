@@ -146,6 +146,17 @@ t_dir	*ft_dirlstlast(t_dir *lst) {
 	return (lst);
 }
 
+size_t	ft_dirlstsize(t_dir *lst) {
+	size_t	index = 0;
+	if (lst == NULL)
+		return (0);
+	while (lst->next != NULL) {
+		index++;
+		lst = lst->next;
+	}
+	return (index);
+}
+
 void	ft_add_back_dirlst(t_dir **lst, t_dir *new) {
 	t_dir	*tmp;
 
@@ -159,7 +170,7 @@ void	ft_add_back_dirlst(t_dir **lst, t_dir *new) {
 	}
 }
 
-void	sort_list(t_dir **lst) {
+t_dir	*sort_list(t_dir **lst) {
 /*
 	this almost sorts it in a way that I need
 */
@@ -176,48 +187,53 @@ void	sort_list(t_dir **lst) {
 	//find the smallest then just build a new list.
 	//keep looping over a exiting linked list and just insert at the end lets say the next smallest value. //also fucking hard!
 	//so then its importatnt to delete node from list
-	while (current) {
-		//if (current_next->next != NULL) {
-		//	current_next = current_next->next;
-		//} else {
-			//break ;
-		//}
-		//comparsison works
-		if ((size_t)current->sp->st_mtime < min) {
-			min = current->sp->st_mtime;
-		}
-		//ft_calloc ?
-		//ft_memmove ?
-		//if ((long long)current_next->sp->st_mtime > (long long)current->sp->st_mtime) {
-			//ft_printf("MORE %s %s", current_next->dp->d_name, ctime(&(current_next->sp->st_mtime)));
-			//ft_printf("LESS %s %s", current->dp->d_name, ctime(&(current->sp->st_mtime)));
-			
-		//}
-		current = current->next;
-		//} else {
-		//	ft_printf("%s\n", current_next->dp->d_name)
-		//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
-	}
-	//current_prviouse = NULL;
-	//print_l = *lst;
-
-	current = *lst;
-	current_tmp2 = current;
-	while (current) {
-		if ((size_t)current->sp->st_mtime == min) {
-			if (new_list == NULL) {
-				new_list = current;
-				break ;
-			} else {
-				while ((size_t)current_tmp2->next->sp->st_mtime != min)
-					current_tmp2 = current_tmp2->next;
-				current_tmp2->next = current->next;//should be now should be current->next
-				ft_add_back_dirlst(&new_list, current);
-				break ;
+	while (*lst != NULL) {
+		current = *lst;
+		ft_printf("%d list size\n", ft_dirlstsize(*lst));
+		while (current) {
+			//if (current_next->next != NULL) {
+			//	current_next = current_next->next;
+			//} else {
+				//break ;
+			//}
+			//comparsison works
+			if ((size_t)current->sp->st_mtime < min) {
+				min = current->sp->st_mtime;
 			}
+			//ft_calloc ?
+			//ft_memmove ?
+			//if ((long long)current_next->sp->st_mtime > (long long)current->sp->st_mtime) {
+				//ft_printf("MORE %s %s", current_next->dp->d_name, ctime(&(current_next->sp->st_mtime)));
+				//ft_printf("LESS %s %s", current->dp->d_name, ctime(&(current->sp->st_mtime)));
+				
+			//}
+			current = current->next;
+			//} else {
+			//	ft_printf("%s\n", current_next->dp->d_name)
+			//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
 		}
-		current = current->next;
+		//current_prviouse = NULL;
+		//print_l = *lst;
+
+		current = *lst;
+		current_tmp2 = current;
+		while (current) {
+			if ((size_t)current->sp->st_mtime == min) {
+				if (new_list == NULL) {
+					new_list = current;
+					break ;
+				} else {
+					while ((size_t)current_tmp2->next->sp->st_mtime != min)
+						current_tmp2 = current_tmp2->next;
+					current_tmp2->next = current->next;//should be now should be current->next
+					ft_add_back_dirlst(&new_list, current);
+					break ;
+				}
+			}
+			current = current->next;
+		}
 	}
+	return new_list;
 	//if (chosen == NULL) {
 	//	new_list = current;
 	//}
@@ -299,15 +315,15 @@ int	read_in_the_whole_dir(char *path) {
 	// is it bigger 
 	// if yes swap palces with right
 	// i gues keep doing that till evals to false?
-	sort_list(&tmp);
-	while (tmp) {
-		ft_printf("folder name %s\n", tmp->dp->d_name);
+	t_dir	*tmp2 = sort_list(&tmp);
+	while (tmp2) {
+		ft_printf("folder name %s\n", tmp2->dp->d_name);
 		//ft_printf("folder name %s\n", ctime(&(tmp->sp->st_mtime)));
 		//if (test < (long long)tmp->sp->st_mtime) {
 		//	test = (long long)tmp->sp->st_mtime;
 		//}
 		//printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
-		tmp = tmp->next;
+		tmp2 = tmp->next;
 	}
 	closedir(dirp);
 	return (0);
