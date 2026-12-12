@@ -31,7 +31,6 @@ typedef struct s_dir {
 	struct stat	*sp;
 	struct dirent	*dp;
 	struct	s_dir	*next;
-	struct	s_dir	*prev;
 }	t_dir;
 
 char	*build_string(struct stat *sp) {
@@ -97,7 +96,6 @@ int	print_l(struct dirent *dp, struct stat *sp) {
 		//buff just has the sstuff that the link points to
 		//ft_strjoin(dp->d_name, buf);
 	}
-
 	grp = getgrgid(sp->st_gid);
 	pswd = getpwuid(sp->st_uid);
 	l = ctime(&sp->st_mtime);
@@ -123,10 +121,6 @@ bool	skip_dop_doubble_dot(char  *dirname) {
 	return false;
 }
 
-/*
-	struct stat	*sp;
-	struct dirent	*dp;
-*/
 t_dir	*ft_newdirlst(struct stat *sp, struct dirent *dp) {
 	t_dir	*tmp;
 
@@ -325,6 +319,8 @@ int	read_in_the_whole_dir(char *path) {
 	tmp = head;
 	//if -t
 	t_dir	*tmp2 = sort_list(&tmp);
+	//for mins -r we will just loop the the last element print it and done decrement 1 from max every iteration
+	//
 	while (tmp2) {
 		if (print_l(tmp2->dp, tmp2->sp))
 			return 1;
@@ -412,6 +408,7 @@ int	read_read(char *path, t_args x) {
 	return 0;
 }
 
+*/
 bool	is_path_given(char **argv) {
 	int	index = 1;
 
@@ -423,12 +420,12 @@ bool	is_path_given(char **argv) {
 	return true;
 }
 
-int	user_input(char **argv, t_dir *dir_data) {
+int	user_input(char **argv) {
 	int	index = 1;
 	bool	path;
+	char	*tmp;
 	t_args arguments;
 
-	(void)dir_data;
 	path = is_path_given(argv);
 	while (argv[index]) {
 		if (argv[index][0] == '-') {
@@ -443,36 +440,41 @@ int	user_input(char **argv, t_dir *dir_data) {
 			if (ft_strchr(argv[index], 'R')) {
 				index = 2;
 				arguments.R_flag = true;
-				if (path)
-					return read_read(".", arguments);
-				while (argv[index]) {
-					return read_read(argv[index], arguments);
-					//how does this work? :D
-					//does this ever increment? should be that no
-					index++;
-				}
+				break;
 			}
-		} else
-			return read_read(argv[index], arguments);
+		}
 		index++;
 	}
-	if (path)
-		return read_read(".", arguments);
+	if (path) {
+	{
+		tmp = ".";
+		ft_printf("t:%d r:%d a:%d l:%d R:%d path:%s\n", arguments.t_flag, arguments.r_flag, arguments.a_flag, arguments.l_flag, arguments.R_flag, tmp);
+	}
+	} else {
+		while (argv[index]) {
+			//if (arguments.t_flag) {
+				//read in dirs in time fassion
+				//meanign build the list 
+			//}
+			ft_printf("t:%d r:%d a:%d l:%d R:%d path:%s\n", arguments.t_flag, arguments.r_flag, arguments.a_flag, arguments.l_flag, arguments.R_flag, argv[index]);
+			index++;
+		}
+	}
 	return 0;
 }
-*/
 
 int	main(int argc, char **argv) {
-	t_dir	*dir_data;
+	//t_dir	*dir_data;
 
-	dir_data = NULL;
+	//dir_data = NULL;
 	(void)argc;
 	(void)argv;
-	(void)dir_data;
+	//(void)dir_data;
 	//dir_data = ft_calloc(sizeof(struct s_dir), 1);
 	//if (dir_data == null)
 	//	return 1;
+	user_input(argv);
 	//dir_data->next = null;
-	return read_in_the_whole_dir(".");
+	//return read_in_the_whole_dir(".");
 	//read_in_the_whole_dir(argv, dir_data);
 }
