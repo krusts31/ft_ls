@@ -151,7 +151,7 @@ size_t	ft_dirlstsize(t_dir *lst) {
 
 	if (lst == NULL)
 		return (0);
-	while (lst->next != NULL) {
+	while (lst != NULL) {
 		index++;
 		lst = lst->next;
 	}
@@ -234,15 +234,21 @@ t_dir	*sort_list(t_dir **lst) {
 					new_list->next = NULL;
 					break ;
 				} else {
-					while ((size_t)current_tmp2->next->sp->st_mtime != min)
-						current_tmp2 = current_tmp2->next;//previousec
-					while ((size_t)current->sp->st_mtime != min)
-						current = current->next;//next
-					current_tmp2->next = current->next;//should be now should be current->next
-					ft_printf("TMP 2\n");
-					current->next = NULL;
-					ft_add_back_dirlst(&new_list, current);// problem is in this line
-					ft_printf("what 2\n");
+					if (current_tmp2->next != NULL) {
+						while ((size_t)current_tmp2->next->sp->st_mtime != min)
+							current_tmp2 = current_tmp2->next;//previousec
+						while ((size_t)current->sp->st_mtime != min)
+							current = current->next;//next
+						current_tmp2->next = current->next;//should be now should be current->next
+						current->next = NULL;
+						ft_add_back_dirlst(&new_list, current);// problem is in this line
+					} else {
+						current->next = NULL;
+						ft_printf("TMP 2\n");
+						ft_add_back_dirlst(&new_list, current);// problem is in this line
+						*lst = NULL;
+						ft_printf("what 2\n");
+					}
 					break ;
 				}
 			}
