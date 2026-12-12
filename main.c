@@ -31,6 +31,7 @@ typedef struct s_dir {
 	struct stat	*sp;
 	struct dirent	*dp;
 	struct	s_dir	*next;
+	struct	s_dir	*prev;
 }	t_dir;
 
 char	*build_string(struct stat *sp) {
@@ -176,17 +177,11 @@ t_dir	*sort_list(t_dir **lst) {
 	this almost sorts it in a way that I need
 */
 	t_dir	*current;
-	//t_dir	*chosen;
 	t_dir	*new_list;
 	t_dir	*current_tmp2;
 
 	current = *lst;
 	new_list = NULL;
-	//chosen = NULL;
-	//current_next = *lst;
-	//find the smallest then just build a new list.
-	//keep looping over a exiting linked list and just insert at the end lets say the next smallest value. //also fucking hard!
-	//so then its importatnt to delete node from list
 	while (*lst != NULL) {
 		size_t	min = 0;
                 //size_t  min = UINT_MAX;
@@ -195,31 +190,12 @@ t_dir	*sort_list(t_dir **lst) {
 		ft_printf("%d start old list size\n", ft_dirlstsize(*lst));
 		ft_printf("%d start new list size\n", ft_dirlstsize(new_list));
 		while (current) {
-			//if (current_next->next != NULL) {
-			//	current_next = current_next->next;
-			//} else {
-				//break ;
-			//}
-			//comparsison works
 			ft_printf("loop 3\n");
 			if ((size_t)current->sp->st_mtime > min) {
 				min = current->sp->st_mtime;
 			}
-			//ft_calloc ?
-			//ft_memmove ?
-			//if ((long long)current_next->sp->st_mtime > (long long)current->sp->st_mtime) {
-				//ft_printf("MORE %s %s", current_next->dp->d_name, ctime(&(current_next->sp->st_mtime)));
-				//ft_printf("LESS %s %s", current->dp->d_name, ctime(&(current->sp->st_mtime)));
-				
-			//}
 			current = current->next;
-			//} else {
-			//	ft_printf("%s\n", current_next->dp->d_name)
-			//	ft_printf("I am less%sI am more%s\n", ctime(&(tmp_next->sp->st_mtime)), ctime(&(tmp->sp->st_mtime)));
 		}
-		//current_prviouse = NULL;
-		//print_l = *lst;
-
 		current = *lst;
 		current_tmp2 = current;
 		if (current == NULL)
@@ -288,17 +264,6 @@ t_dir	*sort_list(t_dir **lst) {
 	ft_printf("%d end new list size\n", ft_dirlstsize(new_list));
 	ft_printf("noooo 2\n");
 	return new_list;
-	//if (chosen == NULL) {
-	//	new_list = current;
-	//}
-	//pop from list
-	
-
-	//we need to pick the first value
-	//set it 
-	//then check if the next value is of the existing list is slammer then the current value of new list
-	//if so then set it at the front
-	//if the value is bigger then we need to move the the next value in the list and either insert it at the back or in front of the next list item
 }
 
 
@@ -358,27 +323,11 @@ int	read_in_the_whole_dir(char *path) {
 		dp = readdir(dirp);
 	}
 	tmp = head;
-	//sort
-	//so this sorting algothign works by first 
-	//so we take the first node compare it to the one on left
-	//if its bigger move it left
-	//okay move the thing to the left <- if its bigger then the one on the right
-	//interesting... how would this work?
-
-	//start on the left most node compare it to the right one
-	// is it bigger 
-	// if yes swap palces with right
-	// i gues keep doing that till evals to false?
+	//if -t
 	t_dir	*tmp2 = sort_list(&tmp);
 	while (tmp2) {
-		//ft_printf("folder name %s\n", tmp2->dp->d_name);
 		if (print_l(tmp2->dp, tmp2->sp))
 			return 1;
-		//ft_printf("folder name %s\n", ctime(&(tmp->sp->st_mtime)));
-		//if (test < (long long)tmp->sp->st_mtime) {
-		//	test = (long long)tmp->sp->st_mtime;
-		//}
-		//printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
 		tmp2 = tmp2->next;
 	}
 	closedir(dirp);
