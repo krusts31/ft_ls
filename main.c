@@ -150,7 +150,7 @@ size_t	ft_dirlstsize(t_dir *lst) {
 	size_t	index = 0;
 
 	if (lst == NULL)
-		return (0);
+		return (index);
 	while (lst != NULL) {
 		index++;
 		lst = lst->next;
@@ -188,10 +188,12 @@ t_dir	*sort_list(t_dir **lst) {
 	//keep looping over a exiting linked list and just insert at the end lets say the next smallest value. //also fucking hard!
 	//so then its importatnt to delete node from list
 	while (*lst != NULL) {
-		size_t	min = UINT_MAX;
+		size_t	min = 0;
+                //size_t  min = UINT_MAX;
 		current = *lst;
 		ft_printf("hahah\n");
-		ft_printf("%d list size\n", ft_dirlstsize(*lst));
+		ft_printf("%d start old list size\n", ft_dirlstsize(*lst));
+		ft_printf("%d start new list size\n", ft_dirlstsize(new_list));
 		while (current) {
 			//if (current_next->next != NULL) {
 			//	current_next = current_next->next;
@@ -200,7 +202,7 @@ t_dir	*sort_list(t_dir **lst) {
 			//}
 			//comparsison works
 			ft_printf("loop 3\n");
-			if ((size_t)current->sp->st_mtime < min) {
+			if ((size_t)current->sp->st_mtime > min) {
 				min = current->sp->st_mtime;
 			}
 			//ft_calloc ?
@@ -226,28 +228,55 @@ t_dir	*sort_list(t_dir **lst) {
 			ft_printf("loop 2\n");
 			if ((size_t)current->sp->st_mtime == min) {
 				if (new_list == NULL) {
-					while ((size_t)current_tmp2->next->sp->st_mtime != min)
+					while ((size_t)current_tmp2->next->sp->st_mtime != min && (size_t)current_tmp2->sp->st_mtime != min)
 						current_tmp2 = current_tmp2->next;
-					current_tmp2->next = current->next;//should be now should be current->next
+					//problem here!
+					if (current == current_tmp2) {
+						printf("Begnining for the list");
+						*lst = current->next; //new list start
+						current->next = NULL;
+					} //handels end of the list
+					else {
+						current_tmp2->next = current->next;//should be now should be current->next
+					}
+					current->next = NULL;
 					ft_printf("TMP 1\n");
 					new_list = current;
-					new_list->next = NULL;
 					break ;
 				} else {
-					if (current_tmp2->next != NULL) {
-						while ((size_t)current_tmp2->next->sp->st_mtime != min)
-							current_tmp2 = current_tmp2->next;//previousec
-						while ((size_t)current->sp->st_mtime != min)
-							current = current->next;//next
-						current_tmp2->next = current->next;//should be now should be current->next
-						current->next = NULL;
+					if (ft_dirlstsize(*lst) >= 2) {
+						printf("heyy\n");
+						// 1 2
+						if (current_tmp2->next != NULL) {
+							while ((size_t)current_tmp2->next->sp->st_mtime != min && (size_t)current_tmp2->sp->st_mtime != min)
+								current_tmp2 = current_tmp2->next;//previousec
+						}
+						//handels begining of the list
+						if (current == current_tmp2) {
+							printf("Begnining for the list");
+							*lst = current->next; //new list start
+							current->next = NULL;
+						} //handels end of the list
+						else if (current->next != NULL) {
+							//not end of the list
+							printf("daaaamn\n");
+							current_tmp2->next = current->next;//should be now should be current->next
+							current->next = NULL;
+						} else {
+							//this means that the items is last in the list
+							//we want to set the prviouse next to null
+							//add it to the list
+							printf("daaaamn 2\n");
+							current_tmp2->next = NULL;//should be now should be current->next
+						}
 						ft_add_back_dirlst(&new_list, current);// problem is in this line
+						//while ((size_t)current->sp->st_mtime != min)
+						//	current = current->next;//next
 					} else {
 						current->next = NULL;
-						ft_printf("TMP 2\n");
 						ft_add_back_dirlst(&new_list, current);// problem is in this line
+						ft_add_back_dirlst(&new_list, NULL);// problem is in this line
 						*lst = NULL;
-						ft_printf("what 2\n");
 					}
 					break ;
 				}
@@ -255,6 +284,8 @@ t_dir	*sort_list(t_dir **lst) {
 			current = current->next;
 		}
 	}
+	ft_printf("%d end old list size\n", ft_dirlstsize(*lst));
+	ft_printf("%d end new list size\n", ft_dirlstsize(new_list));
 	ft_printf("noooo 2\n");
 	return new_list;
 	//if (chosen == NULL) {
@@ -340,13 +371,15 @@ int	read_in_the_whole_dir(char *path) {
 	// i gues keep doing that till evals to false?
 	t_dir	*tmp2 = sort_list(&tmp);
 	while (tmp2) {
-		ft_printf("folder name %s\n", tmp2->dp->d_name);
+		//ft_printf("folder name %s\n", tmp2->dp->d_name);
+		if (print_l(tmp2->dp, tmp2->sp))
+			return 1;
 		//ft_printf("folder name %s\n", ctime(&(tmp->sp->st_mtime)));
 		//if (test < (long long)tmp->sp->st_mtime) {
 		//	test = (long long)tmp->sp->st_mtime;
 		//}
 		//printf("%lld %lld\n", test, (long long)tmp->sp->st_mtime);
-		tmp2 = tmp->next;
+		tmp2 = tmp2->next;
 	}
 	closedir(dirp);
 	return (0);
