@@ -148,6 +148,7 @@ t_dir	*ft_dirlstlast(t_dir *lst) {
 
 size_t	ft_dirlstsize(t_dir *lst) {
 	size_t	index = 0;
+
 	if (lst == NULL)
 		return (0);
 	while (lst->next != NULL) {
@@ -178,7 +179,6 @@ t_dir	*sort_list(t_dir **lst) {
 	//t_dir	*chosen;
 	t_dir	*new_list;
 	t_dir	*current_tmp2;
-	size_t	min = UINT_MAX;
 
 	current = *lst;
 	new_list = NULL;
@@ -188,7 +188,9 @@ t_dir	*sort_list(t_dir **lst) {
 	//keep looping over a exiting linked list and just insert at the end lets say the next smallest value. //also fucking hard!
 	//so then its importatnt to delete node from list
 	while (*lst != NULL) {
+		size_t	min = UINT_MAX;
 		current = *lst;
+		ft_printf("hahah\n");
 		ft_printf("%d list size\n", ft_dirlstsize(*lst));
 		while (current) {
 			//if (current_next->next != NULL) {
@@ -197,6 +199,7 @@ t_dir	*sort_list(t_dir **lst) {
 				//break ;
 			//}
 			//comparsison works
+			ft_printf("loop 3\n");
 			if ((size_t)current->sp->st_mtime < min) {
 				min = current->sp->st_mtime;
 			}
@@ -217,22 +220,36 @@ t_dir	*sort_list(t_dir **lst) {
 
 		current = *lst;
 		current_tmp2 = current;
+		if (current == NULL)
+			ft_printf("NULL");
 		while (current) {
+			ft_printf("loop 2\n");
 			if ((size_t)current->sp->st_mtime == min) {
 				if (new_list == NULL) {
-					new_list = current;
-					break ;
-				} else {
 					while ((size_t)current_tmp2->next->sp->st_mtime != min)
 						current_tmp2 = current_tmp2->next;
 					current_tmp2->next = current->next;//should be now should be current->next
-					ft_add_back_dirlst(&new_list, current);
+					ft_printf("TMP 1\n");
+					new_list = current;
+					new_list->next = NULL;
+					break ;
+				} else {
+					while ((size_t)current_tmp2->next->sp->st_mtime != min)
+						current_tmp2 = current_tmp2->next;//previousec
+					while ((size_t)current->sp->st_mtime != min)
+						current = current->next;//next
+					current_tmp2->next = current->next;//should be now should be current->next
+					ft_printf("TMP 2\n");
+					current->next = NULL;
+					ft_add_back_dirlst(&new_list, current);// problem is in this line
+					ft_printf("what 2\n");
 					break ;
 				}
 			}
 			current = current->next;
 		}
 	}
+	ft_printf("noooo 2\n");
 	return new_list;
 	//if (chosen == NULL) {
 	//	new_list = current;
